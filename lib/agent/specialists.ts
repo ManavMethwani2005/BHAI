@@ -1,6 +1,6 @@
 import { generateText, Output, tool } from "ai";
 import { z } from "zod";
-import { getDatabase, getStudentById, updateDatabase } from "./db";
+import { addAgentArtifact, getDatabase, getStudentById } from "./db";
 import { executeWithReliability } from "./llm";
 import { KabirArtifactSchema } from "./schemas";
 import { traceToolExecution, type ToolTraceRecorder } from "./trace";
@@ -474,22 +474,7 @@ export async function runKabirSpecialist(
       savedAt: todayIso,
     });
 
-    const nextDb = structuredClone(db);
-    const targetStudent = nextDb.students.find(
-      (s) => s.studentId === student.studentId
-    );
-    const targetSubject = targetStudent?.subjects.find(
-      (s) => s.subjectId === subject.subjectId
-    );
-    if (!targetSubject) {
-      throw new AppError("Failed to locate target subject for persistence.", {
-        statusCode: 500,
-        code: "PERSISTENCE_TARGET_MISSING",
-      });
-    }
-
-    targetSubject.savedArtifacts.kabirPacks.push(newArtifact);
-    await updateDatabase(nextDb);
+    await addAgentArtifact(student.studentId, "kabir", newArtifact);
 
     const output = ConsultKabirOutputSchema.parse({
       specialist: "kabir",

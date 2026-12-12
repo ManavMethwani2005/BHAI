@@ -1,3 +1,4 @@
+process.env.BHAI_USE_JSON_DB = "true";
 import assert from "node:assert/strict";
 import { promises as fs } from "node:fs";
 import path from "node:path";

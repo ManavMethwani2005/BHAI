@@ -1,6 +1,6 @@
 import { tool } from "ai";
 import { z } from "zod";
-import { getDatabase, getStudentById, updateDatabase } from "./db";
+import { addStudyTask, getDatabase, getStudentById } from "./db";
 import {
   ExamScheduleSchema,
   IsoDateStringSchema,
@@ -563,7 +563,6 @@ function buildMutateStudyPlanOrRecommendAction(
         input,
         traceRecorder,
         async ({ studentId, action }) => {
-        const db = await getDatabase();
         const student = await getStudentById(studentId);
 
         switch (action.type) {
@@ -582,22 +581,8 @@ function buildMutateStudyPlanOrRecommendAction(
               priority: action.priority,
             };
 
-            const nextDb = structuredClone(db);
-            const targetStudent = nextDb.students.find(
-              (s) => s.studentId === student.studentId
-            );
-            if (!targetStudent) {
-              throw new AppError(`Unknown student ID "${studentId}".`, {
-                statusCode: 404,
-                code: "STUDENT_NOT_FOUND",
-              });
-            }
-            targetStudent.studyPlan.push(newTask);
-
-            const savedDb = await updateDatabase(nextDb);
-            const updatedStudent = savedDb.students.find(
-              (s) => s.studentId === student.studentId
-            )!;
+            await addStudyTask(student.studentId, newTask);
+            const updatedStudent = await getStudentById(student.studentId);
 
             return {
               studentId: student.studentId,

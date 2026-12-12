@@ -1,3 +1,4 @@
+process.env.BHAI_USE_JSON_DB = "true";
 import assert from "node:assert/strict";
 import { POST as resetPost } from "../app/api/bhai/reset/route";
 import { GET as studentGet } from "../app/api/bhai/student/route";

@@ -1,3 +1,4 @@
+process.env.BHAI_USE_JSON_DB = "true";
 import assert from "node:assert/strict";
 import { resetState } from "../lib/agent/db";
 import { executeWithReliability } from "../lib/agent/llm";
