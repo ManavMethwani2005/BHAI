@@ -28,7 +28,7 @@ const TOOL_LABELS: Record<string, string> = {
   get_student_progress: "Retrieving student progress",
   get_weak_topics: "Checking weak topics",
   get_agent_artifacts: "Reviewing saved agent artifacts",
-  get_study_plan: "Building your study plan",
+  get_study_plan: "Checking study plan & exams",
   mutate_study_plan_or_recommend_action: "Updating study plan & actions",
   consult_kabir: "Consulting Kabir",
   consult_lilic: "Consulting Lilic",

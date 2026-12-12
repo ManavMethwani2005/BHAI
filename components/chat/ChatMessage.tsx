@@ -5,6 +5,7 @@ import type { ChatMessageItem } from "@/lib/client/chat-stream";
 import type { TurnTrace } from "@/lib/agent/trace";
 import { ActivityIcon, AlertTriangleIcon, SparklesIcon } from "@/components/ui/Icons";
 import { ActionCard } from "./ActionCard";
+import { MarkdownMessage } from "./MarkdownMessage";
 import { ToolActivity } from "./ToolActivity";
 
 interface ChatMessageProps {
@@ -44,9 +45,7 @@ export function ChatMessage({
           />
 
           {message.content ? (
-            <div className="whitespace-pre-wrap break-words leading-relaxed">
-              {message.content}
-            </div>
+            <MarkdownMessage content={message.content} />
           ) : message.isStreaming ? (
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <span className="h-2 w-2 animate-pulse rounded-full bg-indigo-500" />
