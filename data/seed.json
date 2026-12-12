@@ -1,0 +1,821 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-12-12",
+  "students": [
+    {
+      "studentId": "rohan",
+      "name": "Rohan Sharma",
+      "semester": 5,
+      "branch": "Computer Engineering",
+      "university": "Mumbai University",
+      "status": "At-risk student",
+      "atktSubjects": ["Operating Systems"],
+      "subjects": [
+        {
+          "subjectId": "os",
+          "subjectName": "Operating Systems",
+          "subjectCode": "CSC502",
+          "isAtkt": true,
+          "modules": [
+            { "moduleNumber": 1, "moduleName": "Introduction to Operating Systems" },
+            { "moduleNumber": 2, "moduleName": "Process Management & Scheduling" },
+            { "moduleNumber": 3, "moduleName": "Deadlocks" },
+            { "moduleNumber": 4, "moduleName": "Memory Management" },
+            { "moduleNumber": 5, "moduleName": "File Systems & I/O" }
+          ],
+          "materialProgress": {
+            "bhNotes": {
+              "total": 31,
+              "completed": 13,
+              "remaining": 18,
+              "completionPercentage": 42,
+              "note": "18 pages remaining across Modules 3 and 4"
+            },
+            "pyqs": {
+              "total": 3,
+              "completed": 0,
+              "remaining": 3,
+              "completionPercentage": 0
+            },
+            "vivaImps": {
+              "total": 20,
+              "completed": 6,
+              "remaining": 14,
+              "completionPercentage": 30
+            },
+            "qbanks": {
+              "total": 10,
+              "completed": 3,
+              "remaining": 7,
+              "completionPercentage": 30
+            }
+          },
+          "studyStats": {
+            "readingHours": 9.5,
+            "dailyTargetHours": 3,
+            "studyStreakDays": 2
+          },
+          "performance": {
+            "quizScores": [
+              { "moduleNumber": 1, "moduleName": "Introduction to Operating Systems", "score": 65, "maxScore": 100 },
+              { "moduleNumber": 2, "moduleName": "Process Management & Scheduling", "score": 55, "maxScore": 100 },
+              { "moduleNumber": 3, "moduleName": "Deadlocks", "score": 30, "maxScore": 100 },
+              { "moduleNumber": 4, "moduleName": "Memory Management", "score": 45, "maxScore": 100 }
+            ],
+            "labScores": [
+              { "moduleNumber": 2, "moduleName": "Process Management & Scheduling", "score": 14, "maxScore": 20 },
+              { "moduleNumber": 3, "moduleName": "Deadlocks", "score": 10, "maxScore": 20 },
+              { "moduleNumber": 4, "moduleName": "Memory Management", "score": 11, "maxScore": 20 }
+            ],
+            "overallPerformance": 48
+          },
+          "savedArtifacts": {
+            "plutoNotes": [
+              {
+                "id": "pluto-rohan-os-1",
+                "title": "Banker's Algorithm",
+                "subjectId": "os",
+                "subjectName": "Operating Systems",
+                "moduleName": "Deadlocks",
+                "summary": "Safety algorithm, resource-request steps, and deadlock avoidance example.",
+                "savedAt": "2026-12-10"
+              }
+            ],
+            "kabirPacks": [
+              {
+                "id": "kabir-rohan-os-1",
+                "type": "qbank",
+                "title": "Deadlocks Question Bank",
+                "subjectId": "os",
+                "subjectName": "Operating Systems",
+                "moduleName": "Deadlocks",
+                "itemCount": 15,
+                "savedAt": "2026-12-09"
+              }
+            ],
+            "lilicDoubts": []
+          }
+        },
+        {
+          "subjectId": "dbms",
+          "subjectName": "Database Management Systems",
+          "subjectCode": "CSC503",
+          "isAtkt": false,
+          "modules": [
+            { "moduleNumber": 1, "moduleName": "ER Modeling & Relational Algebra" },
+            { "moduleNumber": 2, "moduleName": "SQL & Integrity Constraints" },
+            { "moduleNumber": 3, "moduleName": "Normalization" },
+            { "moduleNumber": 4, "moduleName": "Transactions & Concurrency Control" }
+          ],
+          "materialProgress": {
+            "bhNotes": { "total": 40, "completed": 26, "remaining": 14, "completionPercentage": 65 },
+            "pyqs": { "total": 4, "completed": 2, "remaining": 2, "completionPercentage": 50 },
+            "vivaImps": { "total": 16, "completed": 10, "remaining": 6, "completionPercentage": 63 },
+            "qbanks": { "total": 8, "completed": 5, "remaining": 3, "completionPercentage": 63 }
+          },
+          "studyStats": {
+            "readingHours": 14,
+            "dailyTargetHours": 2,
+            "studyStreakDays": 4
+          },
+          "performance": {
+            "quizScores": [
+              { "moduleNumber": 1, "moduleName": "ER Modeling & Relational Algebra", "score": 72, "maxScore": 100 },
+              { "moduleNumber": 2, "moduleName": "SQL & Integrity Constraints", "score": 68, "maxScore": 100 },
+              { "moduleNumber": 3, "moduleName": "Normalization", "score": 60, "maxScore": 100 }
+            ],
+            "labScores": [
+              { "moduleNumber": 2, "moduleName": "SQL & Integrity Constraints", "score": 16, "maxScore": 20 },
+              { "moduleNumber": 4, "moduleName": "Transactions & Concurrency Control", "score": 15, "maxScore": 20 }
+            ],
+            "overallPerformance": 68
+          },
+          "savedArtifacts": {
+            "plutoNotes": [],
+            "kabirPacks": [],
+            "lilicDoubts": []
+          }
+        },
+        {
+          "subjectId": "cn",
+          "subjectName": "Computer Networks",
+          "subjectCode": "CSC504",
+          "isAtkt": false,
+          "modules": [
+            { "moduleNumber": 1, "moduleName": "OSI & TCP/IP Reference Models" },
+            { "moduleNumber": 2, "moduleName": "Data Link Layer & Framing" },
+            { "moduleNumber": 3, "moduleName": "Network Layer & IPv4 Subnetting" },
+            { "moduleNumber": 4, "moduleName": "Transport Layer (TCP & UDP)" }
+          ],
+          "materialProgress": {
+            "bhNotes": { "total": 35, "completed": 21, "remaining": 14, "completionPercentage": 60 },
+            "pyqs": { "total": 5, "completed": 2, "remaining": 3, "completionPercentage": 40 },
+            "vivaImps": { "total": 15, "completed": 9, "remaining": 6, "completionPercentage": 60 },
+            "qbanks": { "total": 10, "completed": 5, "remaining": 5, "completionPercentage": 50 }
+          },
+          "studyStats": {
+            "readingHours": 11,
+            "dailyTargetHours": 2,
+            "studyStreakDays": 3
+          },
+          "performance": {
+            "quizScores": [
+              { "moduleNumber": 1, "moduleName": "OSI & TCP/IP Reference Models", "score": 70, "maxScore": 100 },
+              { "moduleNumber": 3, "moduleName": "Network Layer & IPv4 Subnetting", "score": 52, "maxScore": 100 }
+            ],
+            "labScores": [
+              { "moduleNumber": 2, "moduleName": "Data Link Layer & Framing", "score": 15, "maxScore": 20 },
+              { "moduleNumber": 3, "moduleName": "Network Layer & IPv4 Subnetting", "score": 14, "maxScore": 20 }
+            ],
+            "overallPerformance": 62
+          },
+          "savedArtifacts": {
+            "plutoNotes": [],
+            "kabirPacks": [],
+            "lilicDoubts": []
+          }
+        }
+      ],
+      "studyPlan": [
+        {
+          "taskId": "task-rohan-1",
+          "title": "Finish Deadlocks BH Notes & Solve 10 QBank Questions",
+          "subjectId": "os",
+          "subjectName": "Operating Systems",
+          "moduleName": "Deadlocks",
+          "scheduledDate": "2026-12-11",
+          "durationMinutes": 90,
+          "status": "overdue",
+          "priority": "high"
+        },
+        {
+          "taskId": "task-rohan-2",
+          "title": "Review Banker's Algorithm Pluto Note",
+          "subjectId": "os",
+          "subjectName": "Operating Systems",
+          "moduleName": "Deadlocks",
+          "scheduledDate": "2026-12-10",
+          "durationMinutes": 45,
+          "status": "completed",
+          "priority": "high"
+        },
+        {
+          "taskId": "task-rohan-3",
+          "title": "Complete Memory Management Paging & Segmentation Notes",
+          "subjectId": "os",
+          "subjectName": "Operating Systems",
+          "moduleName": "Memory Management",
+          "scheduledDate": "2026-12-13",
+          "durationMinutes": 90,
+          "status": "pending",
+          "priority": "high"
+        },
+        {
+          "taskId": "task-rohan-4",
+          "title": "Attempt OS PYQ Paper 1 (Timed)",
+          "subjectId": "os",
+          "subjectName": "Operating Systems",
+          "moduleName": "Deadlocks",
+          "scheduledDate": "2026-12-14",
+          "durationMinutes": 120,
+          "status": "pending",
+          "priority": "high"
+        }
+      ],
+      "exams": [
+        {
+          "examId": "exam-rohan-os",
+          "subjectId": "os",
+          "subjectName": "Operating Systems",
+          "examDate": "2026-12-16",
+          "daysRemaining": 4,
+          "isAtktExam": true
+        },
+        {
+          "examId": "exam-rohan-dbms",
+          "subjectId": "dbms",
+          "subjectName": "Database Management Systems",
+          "examDate": "2026-12-22",
+          "daysRemaining": 10,
+          "isAtktExam": false
+        },
+        {
+          "examId": "exam-rohan-cn",
+          "subjectId": "cn",
+          "subjectName": "Computer Networks",
+          "examDate": "2026-12-26",
+          "daysRemaining": 14,
+          "isAtktExam": false
+        }
+      ],
+      "availableStudySlots": [
+        {
+          "slotId": "slot-rohan-1",
+          "date": "2026-12-12",
+          "startTime": "18:00",
+          "endTime": "20:00",
+          "durationMinutes": 120,
+          "label": "Evening Deep Study"
+        },
+        {
+          "slotId": "slot-rohan-2",
+          "date": "2026-12-13",
+          "startTime": "09:00",
+          "endTime": "11:30",
+          "durationMinutes": 150,
+          "label": "Morning Revision Block"
+        },
+        {
+          "slotId": "slot-rohan-3",
+          "date": "2026-12-14",
+          "startTime": "15:00",
+          "endTime": "17:30",
+          "durationMinutes": 150,
+          "label": "PYQ Practice Slot"
+        },
+        {
+          "slotId": "slot-rohan-4",
+          "date": "2026-12-15",
+          "startTime": "10:00",
+          "endTime": "12:00",
+          "durationMinutes": 120,
+          "label": "Pre-Exam Quick Recap"
+        }
+      ]
+    },
+    {
+      "studentId": "priya",
+      "name": "Priya Nair",
+      "semester": 6,
+      "branch": "Computer Engineering",
+      "university": "Mumbai University",
+      "status": "At-risk student",
+      "atktSubjects": [
+        "System Programming & Compiler Construction",
+        "Software Engineering"
+      ],
+      "subjects": [
+        {
+          "subjectId": "spcc",
+          "subjectName": "System Programming & Compiler Construction",
+          "subjectCode": "CSC601",
+          "isAtkt": true,
+          "modules": [
+            { "moduleNumber": 1, "moduleName": "Assemblers & Two-Pass Design" },
+            { "moduleNumber": 2, "moduleName": "Macros & Macro Processors" },
+            { "moduleNumber": 3, "moduleName": "Lexical Analysis & Parsing" },
+            { "moduleNumber": 4, "moduleName": "Code Generation & Optimization" }
+          ],
+          "materialProgress": {
+            "bhNotes": { "total": 40, "completed": 10, "remaining": 30, "completionPercentage": 25 },
+            "pyqs": { "total": 4, "completed": 0, "remaining": 4, "completionPercentage": 0 },
+            "vivaImps": { "total": 20, "completed": 4, "remaining": 16, "completionPercentage": 20 },
+            "qbanks": { "total": 10, "completed": 2, "remaining": 8, "completionPercentage": 20 }
+          },
+          "studyStats": {
+            "readingHours": 5,
+            "dailyTargetHours": 3,
+            "studyStreakDays": 0
+          },
+          "performance": {
+            "quizScores": [
+              { "moduleNumber": 1, "moduleName": "Assemblers & Two-Pass Design", "score": 38, "maxScore": 100 },
+              { "moduleNumber": 3, "moduleName": "Lexical Analysis & Parsing", "score": 32, "maxScore": 100 }
+            ],
+            "labScores": [
+              { "moduleNumber": 1, "moduleName": "Assemblers & Two-Pass Design", "score": 8, "maxScore": 20 },
+              { "moduleNumber": 3, "moduleName": "Lexical Analysis & Parsing", "score": 9, "maxScore": 20 }
+            ],
+            "overallPerformance": 38
+          },
+          "savedArtifacts": {
+            "plutoNotes": [],
+            "kabirPacks": [],
+            "lilicDoubts": []
+          }
+        },
+        {
+          "subjectId": "se",
+          "subjectName": "Software Engineering",
+          "subjectCode": "CSC602",
+          "isAtkt": true,
+          "modules": [
+            { "moduleNumber": 1, "moduleName": "SDLC Models & Agile" },
+            { "moduleNumber": 2, "moduleName": "Requirements Engineering & SRS" },
+            { "moduleNumber": 3, "moduleName": "Software Design & Architecture" },
+            { "moduleNumber": 4, "moduleName": "Software Testing & Metrics" }
+          ],
+          "materialProgress": {
+            "bhNotes": { "total": 30, "completed": 9, "remaining": 21, "completionPercentage": 30 },
+            "pyqs": { "total": 4, "completed": 1, "remaining": 3, "completionPercentage": 25 },
+            "vivaImps": { "total": 15, "completed": 3, "remaining": 12, "completionPercentage": 20 },
+            "qbanks": { "total": 10, "completed": 2, "remaining": 8, "completionPercentage": 20 }
+          },
+          "studyStats": {
+            "readingHours": 6.5,
+            "dailyTargetHours": 2.5,
+            "studyStreakDays": 1
+          },
+          "performance": {
+            "quizScores": [
+              { "moduleNumber": 2, "moduleName": "Requirements Engineering & SRS", "score": 42, "maxScore": 100 },
+              { "moduleNumber": 4, "moduleName": "Software Testing & Metrics", "score": 35, "maxScore": 100 }
+            ],
+            "labScores": [
+              { "moduleNumber": 2, "moduleName": "Requirements Engineering & SRS", "score": 10, "maxScore": 20 },
+              { "moduleNumber": 4, "moduleName": "Software Testing & Metrics", "score": 9, "maxScore": 20 }
+            ],
+            "overallPerformance": 42
+          },
+          "savedArtifacts": {
+            "plutoNotes": [],
+            "kabirPacks": [],
+            "lilicDoubts": []
+          }
+        },
+        {
+          "subjectId": "ml",
+          "subjectName": "Machine Learning",
+          "subjectCode": "CSDLO601",
+          "isAtkt": false,
+          "modules": [
+            { "moduleNumber": 1, "moduleName": "Supervised Learning & Regression" },
+            { "moduleNumber": 2, "moduleName": "Classification & Decision Trees" },
+            { "moduleNumber": 3, "moduleName": "SVM & Kernel Methods" },
+            { "moduleNumber": 4, "moduleName": "Clustering & Dimensionality Reduction" }
+          ],
+          "materialProgress": {
+            "bhNotes": { "total": 36, "completed": 12, "remaining": 24, "completionPercentage": 33 },
+            "pyqs": { "total": 3, "completed": 0, "remaining": 3, "completionPercentage": 0 },
+            "vivaImps": { "total": 18, "completed": 5, "remaining": 13, "completionPercentage": 28 },
+            "qbanks": { "total": 10, "completed": 3, "remaining": 7, "completionPercentage": 30 }
+          },
+          "studyStats": {
+            "readingHours": 7,
+            "dailyTargetHours": 2,
+            "studyStreakDays": 1
+          },
+          "performance": {
+            "quizScores": [
+              { "moduleNumber": 1, "moduleName": "Supervised Learning & Regression", "score": 48, "maxScore": 100 },
+              { "moduleNumber": 3, "moduleName": "SVM & Kernel Methods", "score": 36, "maxScore": 100 }
+            ],
+            "labScores": [
+              { "moduleNumber": 1, "moduleName": "Supervised Learning & Regression", "score": 11, "maxScore": 20 },
+              { "moduleNumber": 2, "moduleName": "Classification & Decision Trees", "score": 10, "maxScore": 20 }
+            ],
+            "overallPerformance": 46
+          },
+          "savedArtifacts": {
+            "plutoNotes": [],
+            "kabirPacks": [],
+            "lilicDoubts": []
+          }
+        }
+      ],
+      "studyPlan": [
+        {
+          "taskId": "task-priya-1",
+          "title": "Cover Two-Pass Assembler Tables & Flowcharts",
+          "subjectId": "spcc",
+          "subjectName": "System Programming & Compiler Construction",
+          "moduleName": "Assemblers & Two-Pass Design",
+          "scheduledDate": "2026-12-09",
+          "durationMinutes": 90,
+          "status": "overdue",
+          "priority": "high"
+        },
+        {
+          "taskId": "task-priya-2",
+          "title": "Review Equivalence Partitioning & Boundary Value Testing",
+          "subjectId": "se",
+          "subjectName": "Software Engineering",
+          "moduleName": "Software Testing & Metrics",
+          "scheduledDate": "2026-12-10",
+          "durationMinutes": 60,
+          "status": "overdue",
+          "priority": "high"
+        },
+        {
+          "taskId": "task-priya-3",
+          "title": "Practice LL(1) & SLR Parsing Table Numericals",
+          "subjectId": "spcc",
+          "subjectName": "System Programming & Compiler Construction",
+          "moduleName": "Lexical Analysis & Parsing",
+          "scheduledDate": "2026-12-13",
+          "durationMinutes": 90,
+          "status": "pending",
+          "priority": "high"
+        },
+        {
+          "taskId": "task-priya-4",
+          "title": "Solve 15 ML Regression & Gradient Descent Questions",
+          "subjectId": "ml",
+          "subjectName": "Machine Learning",
+          "moduleName": "Supervised Learning & Regression",
+          "scheduledDate": "2026-12-14",
+          "durationMinutes": 60,
+          "status": "pending",
+          "priority": "medium"
+        },
+        {
+          "taskId": "task-priya-5",
+          "title": "Complete Software Engineering PYQ Set 2",
+          "subjectId": "se",
+          "subjectName": "Software Engineering",
+          "moduleName": "SDLC Models & Agile",
+          "scheduledDate": "2026-12-15",
+          "durationMinutes": 90,
+          "status": "pending",
+          "priority": "high"
+        }
+      ],
+      "exams": [
+        {
+          "examId": "exam-priya-spcc",
+          "subjectId": "spcc",
+          "subjectName": "System Programming & Compiler Construction",
+          "examDate": "2026-12-15",
+          "daysRemaining": 3,
+          "isAtktExam": true
+        },
+        {
+          "examId": "exam-priya-se",
+          "subjectId": "se",
+          "subjectName": "Software Engineering",
+          "examDate": "2026-12-18",
+          "daysRemaining": 6,
+          "isAtktExam": true
+        },
+        {
+          "examId": "exam-priya-ml",
+          "subjectId": "ml",
+          "subjectName": "Machine Learning",
+          "examDate": "2026-12-21",
+          "daysRemaining": 9,
+          "isAtktExam": false
+        }
+      ],
+      "availableStudySlots": [
+        {
+          "slotId": "slot-priya-1",
+          "date": "2026-12-12",
+          "startTime": "19:00",
+          "endTime": "21:00",
+          "durationMinutes": 120,
+          "label": "Evening Catch-Up Slot"
+        },
+        {
+          "slotId": "slot-priya-2",
+          "date": "2026-12-13",
+          "startTime": "10:00",
+          "endTime": "12:30",
+          "durationMinutes": 150,
+          "label": "Morning ATKT Focus"
+        }
+      ]
+    },
+    {
+      "studentId": "arjun",
+      "name": "Arjun Deshmukh",
+      "semester": 7,
+      "branch": "Computer Engineering",
+      "university": "Mumbai University",
+      "status": "Exam-week student",
+      "atktSubjects": [],
+      "subjects": [
+        {
+          "subjectId": "nlp",
+          "subjectName": "Natural Language Processing",
+          "subjectCode": "CSDLO701",
+          "isAtkt": false,
+          "modules": [
+            { "moduleNumber": 1, "moduleName": "Text Preprocessing & Language Models" },
+            { "moduleNumber": 2, "moduleName": "POS Tagging & Syntactic Parsing" },
+            { "moduleNumber": 3, "moduleName": "Word Embeddings & RNNs" },
+            { "moduleNumber": 4, "moduleName": "Transformers & Attention" }
+          ],
+          "materialProgress": {
+            "bhNotes": { "total": 40, "completed": 36, "remaining": 4, "completionPercentage": 90 },
+            "pyqs": { "total": 5, "completed": 4, "remaining": 1, "completionPercentage": 80 },
+            "vivaImps": { "total": 20, "completed": 17, "remaining": 3, "completionPercentage": 85 },
+            "qbanks": { "total": 12, "completed": 10, "remaining": 2, "completionPercentage": 83 }
+          },
+          "studyStats": {
+            "readingHours": 28,
+            "dailyTargetHours": 3,
+            "studyStreakDays": 12
+          },
+          "performance": {
+            "quizScores": [
+              { "moduleNumber": 1, "moduleName": "Text Preprocessing & Language Models", "score": 88, "maxScore": 100 },
+              { "moduleNumber": 2, "moduleName": "POS Tagging & Syntactic Parsing", "score": 82, "maxScore": 100 },
+              { "moduleNumber": 3, "moduleName": "Word Embeddings & RNNs", "score": 79, "maxScore": 100 },
+              { "moduleNumber": 4, "moduleName": "Transformers & Attention", "score": 54, "maxScore": 100 }
+            ],
+            "labScores": [
+              { "moduleNumber": 1, "moduleName": "Text Preprocessing & Language Models", "score": 18, "maxScore": 20 },
+              { "moduleNumber": 3, "moduleName": "Word Embeddings & RNNs", "score": 17, "maxScore": 20 }
+            ],
+            "overallPerformance": 79
+          },
+          "savedArtifacts": {
+            "plutoNotes": [
+              {
+                "id": "pluto-arjun-nlp-1",
+                "title": "N-Gram Smoothing & Perplexity",
+                "subjectId": "nlp",
+                "subjectName": "Natural Language Processing",
+                "moduleName": "Text Preprocessing & Language Models",
+                "summary": "Laplace smoothing, Good-Turing estimation, and perplexity evaluation.",
+                "savedAt": "2026-12-08"
+              }
+            ],
+            "kabirPacks": [
+              {
+                "id": "kabir-arjun-nlp-1",
+                "type": "pyq_pack",
+                "title": "NLP Last 5 Years PYQ Pack",
+                "subjectId": "nlp",
+                "subjectName": "Natural Language Processing",
+                "itemCount": 25,
+                "savedAt": "2026-12-09"
+              },
+              {
+                "id": "kabir-arjun-nlp-2",
+                "type": "formula_list",
+                "title": "NLP Key Equations & Attention Formulas",
+                "subjectId": "nlp",
+                "subjectName": "Natural Language Processing",
+                "moduleName": "Transformers & Attention",
+                "itemCount": 14,
+                "savedAt": "2026-12-10"
+              }
+            ],
+            "lilicDoubts": [
+              {
+                "id": "lilic-arjun-nlp-1",
+                "title": "Why is Scaled Dot-Product Attention divided by sqrt(dk)?",
+                "subjectId": "nlp",
+                "subjectName": "Natural Language Processing",
+                "moduleName": "Transformers & Attention",
+                "resolved": true,
+                "savedAt": "2026-12-11"
+              }
+            ]
+          }
+        },
+        {
+          "subjectId": "dc",
+          "subjectName": "Distributed Computing",
+          "subjectCode": "CSC701",
+          "isAtkt": false,
+          "modules": [
+            { "moduleNumber": 1, "moduleName": "Interprocess Communication & RPC" },
+            { "moduleNumber": 2, "moduleName": "Clock Synchronization & Logical Clocks" },
+            { "moduleNumber": 3, "moduleName": "Distributed Mutual Exclusion" },
+            { "moduleNumber": 4, "moduleName": "Consensus & Replication" }
+          ],
+          "materialProgress": {
+            "bhNotes": { "total": 32, "completed": 27, "remaining": 5, "completionPercentage": 84 },
+            "pyqs": { "total": 5, "completed": 4, "remaining": 1, "completionPercentage": 80 },
+            "vivaImps": { "total": 16, "completed": 14, "remaining": 2, "completionPercentage": 88 },
+            "qbanks": { "total": 10, "completed": 8, "remaining": 2, "completionPercentage": 80 }
+          },
+          "studyStats": {
+            "readingHours": 24,
+            "dailyTargetHours": 3,
+            "studyStreakDays": 12
+          },
+          "performance": {
+            "quizScores": [
+              { "moduleNumber": 1, "moduleName": "Interprocess Communication & RPC", "score": 85, "maxScore": 100 },
+              { "moduleNumber": 2, "moduleName": "Clock Synchronization & Logical Clocks", "score": 84, "maxScore": 100 },
+              { "moduleNumber": 4, "moduleName": "Consensus & Replication", "score": 56, "maxScore": 100 }
+            ],
+            "labScores": [
+              { "moduleNumber": 1, "moduleName": "Interprocess Communication & RPC", "score": 18, "maxScore": 20 },
+              { "moduleNumber": 2, "moduleName": "Clock Synchronization & Logical Clocks", "score": 19, "maxScore": 20 }
+            ],
+            "overallPerformance": 80
+          },
+          "savedArtifacts": {
+            "plutoNotes": [
+              {
+                "id": "pluto-arjun-dc-1",
+                "title": "Lamport & Vector Clocks Comparison",
+                "subjectId": "dc",
+                "subjectName": "Distributed Computing",
+                "moduleName": "Clock Synchronization & Logical Clocks",
+                "summary": "Causal ordering rules and happened-before relation examples.",
+                "savedAt": "2026-12-07"
+              }
+            ],
+            "kabirPacks": [
+              {
+                "id": "kabir-arjun-dc-1",
+                "type": "qbank",
+                "title": "Distributed Mutual Exclusion & Clocks QBank",
+                "subjectId": "dc",
+                "subjectName": "Distributed Computing",
+                "moduleName": "Distributed Mutual Exclusion",
+                "itemCount": 20,
+                "savedAt": "2026-12-08"
+              }
+            ],
+            "lilicDoubts": [
+              {
+                "id": "lilic-arjun-dc-1",
+                "title": "Difference between Ricart-Agrawala and Maekawa's Algorithm",
+                "subjectId": "dc",
+                "subjectName": "Distributed Computing",
+                "moduleName": "Distributed Mutual Exclusion",
+                "resolved": true,
+                "savedAt": "2026-12-10"
+              }
+            ]
+          }
+        },
+        {
+          "subjectId": "dl",
+          "subjectName": "Deep Learning",
+          "subjectCode": "CSDLO702",
+          "isAtkt": false,
+          "modules": [
+            { "moduleNumber": 1, "moduleName": "Feedforward Networks & Backpropagation" },
+            { "moduleNumber": 2, "moduleName": "Optimization & Regularization" },
+            { "moduleNumber": 3, "moduleName": "Convolutional Neural Networks" },
+            { "moduleNumber": 4, "moduleName": "Autoencoders & Generative Models" }
+          ],
+          "materialProgress": {
+            "bhNotes": { "total": 38, "completed": 34, "remaining": 4, "completionPercentage": 89 },
+            "pyqs": { "total": 4, "completed": 3, "remaining": 1, "completionPercentage": 75 },
+            "vivaImps": { "total": 18, "completed": 16, "remaining": 2, "completionPercentage": 89 },
+            "qbanks": { "total": 10, "completed": 9, "remaining": 1, "completionPercentage": 90 }
+          },
+          "studyStats": {
+            "readingHours": 26,
+            "dailyTargetHours": 3,
+            "studyStreakDays": 12
+          },
+          "performance": {
+            "quizScores": [
+              { "moduleNumber": 1, "moduleName": "Feedforward Networks & Backpropagation", "score": 90, "maxScore": 100 },
+              { "moduleNumber": 2, "moduleName": "Optimization & Regularization", "score": 86, "maxScore": 100 },
+              { "moduleNumber": 4, "moduleName": "Autoencoders & Generative Models", "score": 74, "maxScore": 100 }
+            ],
+            "labScores": [
+              { "moduleNumber": 1, "moduleName": "Feedforward Networks & Backpropagation", "score": 19, "maxScore": 20 },
+              { "moduleNumber": 3, "moduleName": "Convolutional Neural Networks", "score": 18, "maxScore": 20 }
+            ],
+            "overallPerformance": 86
+          },
+          "savedArtifacts": {
+            "plutoNotes": [
+              {
+                "id": "pluto-arjun-dl-1",
+                "title": "Adam Optimizer & Batch Normalization",
+                "subjectId": "dl",
+                "subjectName": "Deep Learning",
+                "moduleName": "Optimization & Regularization",
+                "summary": "Momentum, RMSProp bias correction, and internal covariate shift.",
+                "savedAt": "2026-12-06"
+              }
+            ],
+            "kabirPacks": [
+              {
+                "id": "kabir-arjun-dl-1",
+                "type": "viva_imp",
+                "title": "Deep Learning Viva IMPs",
+                "subjectId": "dl",
+                "subjectName": "Deep Learning",
+                "itemCount": 18,
+                "savedAt": "2026-12-09"
+              }
+            ],
+            "lilicDoubts": []
+          }
+        }
+      ],
+      "studyPlan": [
+        {
+          "taskId": "task-arjun-1",
+          "title": "Revise Self-Attention & Multi-Head Attention Numericals",
+          "subjectId": "nlp",
+          "subjectName": "Natural Language Processing",
+          "moduleName": "Transformers & Attention",
+          "scheduledDate": "2026-12-12",
+          "durationMinutes": 60,
+          "status": "pending",
+          "priority": "high"
+        },
+        {
+          "taskId": "task-arjun-2",
+          "title": "Solve Remaining 1 NLP PYQ Paper",
+          "subjectId": "nlp",
+          "subjectName": "Natural Language Processing",
+          "moduleName": "Transformers & Attention",
+          "scheduledDate": "2026-12-13",
+          "durationMinutes": 90,
+          "status": "pending",
+          "priority": "high"
+        },
+        {
+          "taskId": "task-arjun-3",
+          "title": "Quick Recap of Raft & Paxos Consensus",
+          "subjectId": "dc",
+          "subjectName": "Distributed Computing",
+          "moduleName": "Consensus & Replication",
+          "scheduledDate": "2026-12-15",
+          "durationMinutes": 45,
+          "status": "pending",
+          "priority": "medium"
+        }
+      ],
+      "exams": [
+        {
+          "examId": "exam-arjun-nlp",
+          "subjectId": "nlp",
+          "subjectName": "Natural Language Processing",
+          "examDate": "2026-12-14",
+          "daysRemaining": 2,
+          "isAtktExam": false
+        },
+        {
+          "examId": "exam-arjun-dc",
+          "subjectId": "dc",
+          "subjectName": "Distributed Computing",
+          "examDate": "2026-12-17",
+          "daysRemaining": 5,
+          "isAtktExam": false
+        },
+        {
+          "examId": "exam-arjun-dl",
+          "subjectId": "dl",
+          "subjectName": "Deep Learning",
+          "examDate": "2026-12-20",
+          "daysRemaining": 8,
+          "isAtktExam": false
+        }
+      ],
+      "availableStudySlots": [
+        {
+          "slotId": "slot-arjun-1",
+          "date": "2026-12-12",
+          "startTime": "20:00",
+          "endTime": "21:30",
+          "durationMinutes": 90,
+          "label": "Evening Final Revision"
+        },
+        {
+          "slotId": "slot-arjun-2",
+          "date": "2026-12-13",
+          "startTime": "10:00",
+          "endTime": "12:00",
+          "durationMinutes": 120,
+          "label": "Mock PYQ Slot"
+        }
+      ]
+    }
+  ]
+}
