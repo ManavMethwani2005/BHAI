@@ -1,9 +1,13 @@
 process.env.BHAI_USE_JSON_DB = "true";
 import assert from "node:assert/strict";
+import {
+  DELETE as chatHistoryDelete,
+  GET as chatHistoryGet,
+} from "../app/api/bhai/chat-history/route";
 import { POST as resetPost } from "../app/api/bhai/reset/route";
 import { GET as studentGet } from "../app/api/bhai/student/route";
 import { POST as chatPost } from "../app/api/chat/route";
-import { resetState } from "../lib/agent/db";
+import { appendChatMessage, clearChatHistory, resetState } from "../lib/agent/db";
 import {
   mutate_study_plan_or_recommend_action,
 } from "../lib/agent/tools";
@@ -211,8 +215,64 @@ async function runE2eIntegrationTests() {
   }
   console.log("[PASS] 6. Client SSE parser handled split chunks, malformed lines, tools, handoffs, cards, and trace");
 
+  // 7. Chat history API route: GET, DELETE, validation, and persona isolation
+  await clearChatHistory("rohan");
+  await clearChatHistory("priya");
+  await appendChatMessage("rohan", {
+    id: "e2e-rohan-1",
+    role: "user",
+    content: "Rohan question",
+  });
+  await appendChatMessage("priya", {
+    id: "e2e-priya-1",
+    role: "user",
+    content: "Priya question",
+  });
+
+  const missingParamRes = await chatHistoryGet(
+    new Request("http://localhost:3000/api/bhai/chat-history")
+  );
+  assert.equal(missingParamRes.status, 400);
+
+  const badHistStudentRes = await chatHistoryGet(
+    new Request("http://localhost:3000/api/bhai/chat-history?studentId=nobody")
+  );
+  assert.equal(badHistStudentRes.status, 404);
+
+  const rohanHistRes = await chatHistoryGet(
+    new Request("http://localhost:3000/api/bhai/chat-history?studentId=rohan")
+  );
+  assert.equal(rohanHistRes.status, 200);
+  const rohanHistJson = (await rohanHistRes.json()) as {
+    messages: Array<{ id: string }>;
+  };
+  assert.deepEqual(
+    rohanHistJson.messages.map((m) => m.id),
+    ["e2e-rohan-1"]
+  );
+
+  const delRohanRes = await chatHistoryDelete(
+    new Request("http://localhost:3000/api/bhai/chat-history?studentId=rohan", {
+      method: "DELETE",
+    })
+  );
+  assert.equal(delRohanRes.status, 200);
+
+  const priyaAfterDelRes = await chatHistoryGet(
+    new Request("http://localhost:3000/api/bhai/chat-history?studentId=priya")
+  );
+  const priyaAfterDelJson = (await priyaAfterDelRes.json()) as {
+    messages: Array<{ id: string }>;
+  };
+  assert.deepEqual(
+    priyaAfterDelJson.messages.map((m) => m.id),
+    ["e2e-priya-1"]
+  );
+  await clearChatHistory("priya");
+  console.log("[PASS] 7. GET & DELETE /api/bhai/chat-history validated & isolated");
+
   await resetState();
-  console.log("\nAll 6 Phase 8 E2E integration & security tests passed!");
+  console.log("\nAll 7 Phase 9 E2E integration & security tests passed!");
 }
 
 runE2eIntegrationTests().catch((err) => {

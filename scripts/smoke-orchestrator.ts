@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { MockLanguageModelV3, simulateReadableStream } from "ai/test";
-import { resetState } from "../lib/agent/db";
+import { clearChatHistory, getChatHistory, resetState } from "../lib/agent/db";
 import {
   MAX_AGENT_STEPS,
   runBhaiOrchestrator,
@@ -653,11 +653,67 @@ async function runOrchestratorSmokeTests() {
   assert.ok(abortSse.includes("Request cancelled by client"));
   console.log("[PASS] 22. Client abort cancelled stream cleanly without fallback");
 
+  // 23. Phase 9: Interrupted stream preserves partial content & duplicate IDs do not duplicate rows
+  await clearChatHistory("arjun");
+  const partialRun = await runBhaiOrchestrator(
+    {
+      studentId: "arjun",
+      message: "Partial persist test",
+      userMessageId: "orch-u-1",
+      assistantMessageId: "orch-a-1",
+    },
+    {
+      timeoutMs: 35,
+      modelFactory: () =>
+        new MockLanguageModelV3({
+          doStream: async () => ({
+            stream: new ReadableStream({
+              start(controller) {
+                controller.enqueue({ type: "text-start", id: "t-p" });
+                controller.enqueue({
+                  type: "text-delta",
+                  id: "t-p",
+                  delta: "Saved partial content ",
+                });
+              },
+            }),
+          }),
+        }),
+    }
+  );
+  await consumeSseResponse(partialRun.response);
+
+  // Re-run with the exact same IDs to verify no duplicate rows are created
+  const dupRun = await runBhaiOrchestrator(
+    {
+      studentId: "arjun",
+      message: "Partial persist test",
+      userMessageId: "orch-u-1",
+      assistantMessageId: "orch-a-1",
+    },
+    {
+      modelFactory: () =>
+        createStepMockModel({ finalText: "Should not overwrite" }),
+    }
+  );
+  await consumeSseResponse(dupRun.response);
+
+  const arjunHistory = await getChatHistory("arjun");
+  assert.equal(arjunHistory.length, 2, "Duplicate IDs must not create duplicate rows");
+  assert.equal(arjunHistory[0].id, "orch-u-1");
+  assert.equal(arjunHistory[1].id, "orch-a-1");
+  assert.equal(arjunHistory[1].content, "Saved partial content ");
+  assert.ok(arjunHistory[1].error?.includes("timed out"));
+  await clearChatHistory("arjun");
+  await clearChatHistory("rohan");
+  await clearChatHistory("priya");
+  console.log("[PASS] 23. Interrupted stream persisted partial content & prevented duplicate IDs");
+
   // Verify seed.json untouched & reset state
   const seedAfter = await fs.readFile(seedPath, "utf-8");
   assert.equal(seedAfter, seedBefore, "seed.json must remain unchanged");
   await resetState();
-  console.log("\nAll 22 Phase 6 orchestrator smoke tests passed!");
+  console.log("\nAll 23 Phase 6+9 orchestrator smoke tests passed!");
 }
 
 runOrchestratorSmokeTests().catch((err) => {

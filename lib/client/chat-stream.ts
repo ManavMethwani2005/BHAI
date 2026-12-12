@@ -52,6 +52,8 @@ export async function streamBhaiChat(params: {
   studentId: string;
   message: string;
   messages: Array<{ role: "user" | "assistant"; content: string }>;
+  userMessageId?: string;
+  assistantMessageId?: string;
   simulateFailure?: boolean;
   signal: AbortSignal;
   callbacks: StreamChatCallbacks;
@@ -63,6 +65,10 @@ export async function streamBhaiChat(params: {
       studentId: params.studentId,
       message: params.message,
       messages: params.messages,
+      ...(params.userMessageId ? { userMessageId: params.userMessageId } : {}),
+      ...(params.assistantMessageId
+        ? { assistantMessageId: params.assistantMessageId }
+        : {}),
       ...(params.simulateFailure ? { simulateFailure: true } : {}),
     }),
     signal: params.signal,

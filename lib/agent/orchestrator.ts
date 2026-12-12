@@ -7,7 +7,7 @@ import {
   streamText,
 } from "ai";
 import { z } from "zod";
-import { getStudentById } from "./db";
+import { appendChatMessage, getStudentById } from "./db";
 import {
   getLanguageModel,
   getOpenRouterProvider,
@@ -52,6 +52,8 @@ export const ChatRequestSchema = z
     studentId: z.string().trim().min(1, "studentId is required"),
     message: z.string().trim().optional(),
     messages: z.array(ChatHistoryMessageSchema).optional(),
+    userMessageId: z.string().trim().min(1).optional(),
+    assistantMessageId: z.string().trim().min(1).optional(),
     simulateFailure: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {
@@ -308,6 +310,7 @@ export interface OrchestratorOptions {
   timeoutMs?: number;
   maxSteps?: number;
   abortSignal?: AbortSignal;
+  persistHistory?: boolean;
 }
 
 export interface OrchestratorRunResult {
@@ -352,6 +355,30 @@ export async function runBhaiOrchestrator(
     getOpenRouterProvider();
   }
 
+  const shouldPersistHistory = options?.persistHistory !== false;
+  const userMessageId =
+    input.userMessageId ??
+    `user-${student.studentId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const assistantMessageId =
+    input.assistantMessageId ??
+    `assistant-${student.studentId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+  const latestUserText =
+    input.message?.trim() ||
+    [...messages]
+      .reverse()
+      .find((m) => m.role === "user")
+      ?.content?.toString() ||
+    "";
+
+  if (shouldPersistHistory && latestUserText) {
+    await appendChatMessage(student.studentId, {
+      id: userMessageId,
+      role: "user",
+      content: latestUserText,
+    });
+  }
+
   const stream = createUIMessageStream({
     execute: async ({ writer }) => {
       let modelUsed = chain.primaryModelId;
@@ -359,6 +386,8 @@ export async function runBhaiOrchestrator(
       let rawUsage: unknown = undefined;
       let primaryUnsafeToRestart = false;
       let currentAttemptIsPrimary = true;
+      let assistantText = "";
+      let streamError: string | undefined;
 
       const recordToolWithSideEffectGuard = (
         entry: Parameters<typeof traceCollector.recordTool>[0]
@@ -447,6 +476,9 @@ export async function runBhaiOrchestrator(
               if (next.done) break;
 
               const chunk = next.value;
+              if (chunk.type === "text-delta") {
+                assistantText += chunk.delta;
+              }
               if (
                 chunk.type === "text-delta" ||
                 chunk.type === "tool-input-start" ||
@@ -469,6 +501,7 @@ export async function runBhaiOrchestrator(
                     }
                   );
                 }
+                streamError = chunk.errorText || "Streaming model error";
                 writer.write(chunk);
                 break;
               }
@@ -508,11 +541,12 @@ export async function runBhaiOrchestrator(
           primaryUnsafeToRestart ||
           !chain.fallbackModelId
         ) {
+          streamError = clientAborted
+            ? "Request cancelled by client."
+            : `Stream interrupted: ${toErrorMessage(primaryError)}`;
           writer.write({
             type: "error",
-            errorText: clientAborted
-              ? "Request cancelled by client."
-              : `Stream interrupted: ${toErrorMessage(primaryError)}`,
+            errorText: streamError,
           });
         } else {
           fallbackTriggered = true;
@@ -525,9 +559,10 @@ export async function runBhaiOrchestrator(
             );
             rawUsage = fallbackRes.usage;
           } catch (fallbackError) {
+            streamError = `Unable to generate response: ${toErrorMessage(fallbackError)}`;
             writer.write({
               type: "error",
-              errorText: `Unable to generate response: ${toErrorMessage(fallbackError)}`,
+              errorText: streamError,
             });
           }
         }
@@ -551,6 +586,27 @@ export async function runBhaiOrchestrator(
         type: "data-trace",
         data: finalTrace,
       });
+
+      if (shouldPersistHistory) {
+        const toolActivities = finalTrace.toolsCalled.map((t, idx) => ({
+          id: `tc-${idx}-${t.name}`,
+          toolName: t.name,
+          label: t.name,
+          status: (t.ok ? "completed" : "failed") as "completed" | "failed",
+          ...(t.error ? { error: t.error } : {}),
+        }));
+
+        await appendChatMessage(student.studentId, {
+          id: assistantMessageId,
+          role: "assistant",
+          content: assistantText,
+          ...(toolActivities.length > 0 ? { toolActivities } : {}),
+          ...(handoffs.length > 0 ? { handoffs } : {}),
+          ...(actionCards.length > 0 ? { actionCards } : {}),
+          trace: finalTrace as unknown as Record<string, unknown>,
+          ...(streamError ? { error: streamError } : {}),
+        }).catch(() => undefined);
+      }
     },
     onError: (error) => toErrorMessage(error),
   });

@@ -1,5 +1,9 @@
 import { z } from "zod";
 import {
+  ChatActionCardRecordSchema,
+  ChatHandoffRecordSchema,
+  ChatMessageRecordSchema,
+  ChatToolActivitySchema,
   ExamScheduleSchema,
   KabirArtifactSchema,
   KabirPackTypeSchema,
@@ -44,3 +48,7 @@ export type StudySlot = z.infer<typeof StudySlotSchema>;
 export type StudentStatus = z.infer<typeof StudentStatusSchema>;
 export type Student = z.infer<typeof StudentSchema>;
 export type StudentDatabase = z.infer<typeof StudentDatabaseSchema>;
+export type ChatToolActivityRecord = z.infer<typeof ChatToolActivitySchema>;
+export type ChatHandoffRecord = z.infer<typeof ChatHandoffRecordSchema>;
+export type ChatActionCardRecord = z.infer<typeof ChatActionCardRecordSchema>;
+export type ChatMessageRecord = z.infer<typeof ChatMessageRecordSchema>;

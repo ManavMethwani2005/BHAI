@@ -261,3 +261,51 @@ export const StudentDatabaseSchema = z
       }
     }
   });
+
+// ---------------------------------------------------------------------------
+// Chat History Record Schemas
+// ---------------------------------------------------------------------------
+
+export const ChatToolActivitySchema = z.object({
+  id: z.string().min(1),
+  toolName: z.string().min(1),
+  label: z.string().min(1),
+  status: z.enum(["running", "completed", "failed"]),
+  error: z.string().optional(),
+});
+
+export const ChatHandoffRecordSchema = z.object({
+  id: z.string().min(1),
+  specialist: z.enum(["uzi", "kabir", "lilic"]),
+  reason: z.string(),
+  message: z.string(),
+  timestamp: z.string(),
+  status: z.enum(["started", "completed", "failed"]),
+});
+
+export const ChatActionCardRecordSchema = z.object({
+  type: z.enum([
+    "SCHEDULE_REVISION",
+    "OPEN_PLUTO_NOTE",
+    "OPEN_KABIR_PACK",
+    "START_QUIZ",
+    "ASK_UZI_RULE",
+  ]),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  status: z.enum(["persisted", "recommended", "existing_artifact"]),
+  payload: z.record(z.string(), z.unknown()),
+});
+
+export const ChatMessageRecordSchema = z.object({
+  id: z.string().min(1),
+  studentId: z.string().min(1),
+  role: z.enum(["user", "assistant"]),
+  content: z.string(),
+  toolActivities: z.array(ChatToolActivitySchema).optional(),
+  handoffs: z.array(ChatHandoffRecordSchema).optional(),
+  actionCards: z.array(ChatActionCardRecordSchema).optional(),
+  trace: z.record(z.string(), z.unknown()).optional(),
+  error: z.string().optional(),
+  createdAt: z.string().optional(),
+});

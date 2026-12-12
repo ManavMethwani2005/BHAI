@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import {
   addAgentArtifact,
   addStudyTask,
+  appendChatMessage,
+  clearChatHistory,
   getAllStudents,
+  getChatHistory,
   getDatabase,
   getStudentById,
   type PgClientLike,
@@ -28,6 +31,7 @@ function createInMemoryPgPool(): {
   };
 } {
   let nextSsId = 1;
+  let nextChatSeq = 1;
   let metadata: { version: string; generated_at: string } | null = null;
   let students: Array<Record<string, unknown>> = [];
   let studentSubjects: Array<Record<string, unknown>> = [];
@@ -38,6 +42,7 @@ function createInMemoryPgPool(): {
   let exams: Array<Record<string, unknown>> = [];
   let studySlots: Array<Record<string, unknown>> = [];
   let agentArtifacts: Array<Record<string, unknown>> = [];
+  let chatMessages: Array<Record<string, unknown>> = [];
 
   const state = {
     txLog: [] as string[],
@@ -344,6 +349,40 @@ function createInMemoryPgPool(): {
       return { rows: [], rowCount: 1 };
     }
 
+    if (sql.startsWith("INSERT INTO chat_messages")) {
+      const id = String(values[0]);
+      if (!chatMessages.some((m) => m.id === id)) {
+        chatMessages.push({
+          id,
+          student_id: values[1],
+          role: values[2],
+          content: values[3],
+          tool_activities: values[4] ? JSON.parse(String(values[4])) : null,
+          handoffs: values[5] ? JSON.parse(String(values[5])) : null,
+          action_cards: values[6] ? JSON.parse(String(values[6])) : null,
+          trace: values[7] ? JSON.parse(String(values[7])) : null,
+          error: values[8],
+          seq: nextChatSeq++,
+          created_at: new Date().toISOString(),
+        });
+      }
+      return { rows: [], rowCount: 1 };
+    }
+
+    if (sql.startsWith("DELETE FROM chat_messages")) {
+      const studentId = String(values[0]);
+      chatMessages = chatMessages.filter((m) => m.student_id !== studentId);
+      return { rows: [], rowCount: 1 };
+    }
+
+    if (sql.includes("FROM chat_messages")) {
+      const studentId = String(values[0]);
+      const rows = chatMessages
+        .filter((m) => m.student_id === studentId)
+        .sort((a, b) => Number(a.seq) - Number(b.seq));
+      return { rows: rows as unknown as TRow[], rowCount: rows.length };
+    }
+
     // SELECT queries
     if (sql.includes("FROM app_metadata")) {
       return {
@@ -533,7 +572,56 @@ async function runPostgresSmokeTests() {
     assert.equal(dbAfterRollback.students.length, 3);
     console.log("[PASS] 7. Transaction rolled back cleanly on mid-transaction failure");
 
-    console.log("\nAll 7 Phase 8 PostgreSQL adapter smoke tests passed!");
+    // 8. Chat history persistence, ordering, duplicate IDs, and persona isolation
+    await appendChatMessage("rohan", {
+      id: "pg-msg-1",
+      role: "user",
+      content: "Where am I weak?",
+    });
+    await appendChatMessage("rohan", {
+      id: "pg-msg-2",
+      role: "assistant",
+      content: "Deadlocks is at 30%.",
+      actionCards: [
+        {
+          type: "START_QUIZ",
+          title: "Start Quiz: Operating Systems",
+          description: "Practice Deadlocks",
+          status: "recommended",
+          payload: { subjectId: "os", module: "Deadlocks" },
+        },
+      ],
+      trace: { modelUsed: "openai/gpt-4o-mini", fallbackTriggered: false },
+    });
+    // Duplicate ID must be ignored (ON CONFLICT DO NOTHING)
+    await appendChatMessage("rohan", {
+      id: "pg-msg-1",
+      role: "user",
+      content: "Duplicate attempt",
+    });
+    await appendChatMessage("priya", {
+      id: "pg-msg-priya-1",
+      role: "user",
+      content: "Priya message",
+    });
+
+    const rohanChat = await getChatHistory("rohan");
+    assert.equal(rohanChat.length, 2);
+    assert.equal(rohanChat[0].id, "pg-msg-1");
+    assert.equal(rohanChat[0].content, "Where am I weak?");
+    assert.equal(rohanChat[1].id, "pg-msg-2");
+    assert.equal(rohanChat[1].actionCards?.length, 1);
+
+    const priyaChat = await getChatHistory("priya");
+    assert.equal(priyaChat.length, 1);
+    assert.equal(priyaChat[0].id, "pg-msg-priya-1");
+
+    await clearChatHistory("rohan");
+    assert.equal((await getChatHistory("rohan")).length, 0);
+    assert.equal((await getChatHistory("priya")).length, 1);
+    console.log("[PASS] 8. Chat history ordering, duplicate IDs, persona & deletion isolation verified");
+
+    console.log("\nAll 8 Phase 9 PostgreSQL adapter smoke tests passed!");
   } finally {
     setPgPoolForTesting(null);
   }

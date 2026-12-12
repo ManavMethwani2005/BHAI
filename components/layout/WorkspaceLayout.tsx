@@ -1,11 +1,18 @@
 "use client";
 
-import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { ValidatedActionCard } from "@/lib/agent/orchestrator";
 import type { TurnTrace } from "@/lib/agent/trace";
 import type { Student } from "@/lib/agent/types";
 import {
   type ChatMessageItem,
+  getToolDisplayLabel,
   streamBhaiChat,
 } from "@/lib/client/chat-stream";
 import { ChatPanel } from "@/components/chat/ChatPanel";
@@ -64,10 +71,76 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
   const [bannerError, setBannerError] = useState<string | null>(null);
 
   const abortControllerRef = useRef<AbortController | null>(null);
+  const activeStudentIdRef = useRef<string>(activeStudentId);
+  const streamingStudentIdRef = useRef<string | null>(null);
+  const loadedHistoryStudentsRef = useRef<Set<string>>(new Set());
 
   const activeStudent =
     students.find((s) => s.studentId === activeStudentId) ?? students[0];
   const activeMessages = chatsByStudent[activeStudent.studentId] ?? [];
+
+  useEffect(() => {
+    activeStudentIdRef.current = activeStudent.studentId;
+    const targetId = activeStudent.studentId;
+
+    if (
+      loadedHistoryStudentsRef.current.has(targetId) ||
+      streamingStudentIdRef.current === targetId
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadHistory = async () => {
+      try {
+        const res = await fetch(
+          `/api/bhai/chat-history?studentId=${encodeURIComponent(targetId)}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as {
+          studentId?: string;
+          messages?: ChatMessageItem[];
+        };
+        if (
+          cancelled ||
+          activeStudentIdRef.current !== targetId ||
+          streamingStudentIdRef.current === targetId ||
+          !Array.isArray(data.messages)
+        ) {
+          return;
+        }
+
+        const hydrated = data.messages.map((msg) => ({
+          ...msg,
+          isStreaming: false,
+          ...(msg.toolActivities
+            ? {
+                toolActivities: msg.toolActivities.map((t) => ({
+                  ...t,
+                  label: getToolDisplayLabel(t.toolName),
+                })),
+              }
+            : {}),
+        }));
+
+        loadedHistoryStudentsRef.current.add(targetId);
+        setChatsByStudent((prev) => ({
+          ...prev,
+          [targetId]: hydrated,
+        }));
+      } catch {
+        // ignore transient network errors on initial history load
+      }
+    };
+
+    void loadHistory();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeStudent.studentId]);
 
   const refreshStudent = useCallback(async (studentId: string) => {
     try {
@@ -91,6 +164,7 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
     if (nextId === activeStudentId) return;
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
+    streamingStudentIdRef.current = null;
     setIsStreaming(false);
     setBannerError(null);
     try {
@@ -105,17 +179,24 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
   const handleStopStreaming = () => {
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
+    streamingStudentIdRef.current = null;
     setIsStreaming(false);
   };
 
   const handleNewChat = () => {
     handleStopStreaming();
+    const targetId = activeStudent.studentId;
+    loadedHistoryStudentsRef.current.add(targetId);
     setChatsByStudent((prev) => ({
       ...prev,
-      [activeStudent.studentId]: [],
+      [targetId]: [],
     }));
     setActiveTrace(null);
     setBannerError(null);
+    void fetch(
+      `/api/bhai/chat-history?studentId=${encodeURIComponent(targetId)}`,
+      { method: "DELETE" }
+    ).catch(() => undefined);
   };
 
   const handleResetState = async () => {
@@ -159,8 +240,9 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
       content: m.content,
     }));
 
-    const userMsgId = `user-${Date.now()}`;
-    const assistantMsgId = `assistant-${Date.now() + 1}`;
+    const userMsgId = `user-${targetStudentId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const assistantMsgId = `assistant-${targetStudentId}-${Date.now() + 1}-${Math.random().toString(36).slice(2, 6)}`;
+    loadedHistoryStudentsRef.current.add(targetStudentId);
 
     const userMessage: ChatMessageItem = {
       id: userMsgId,
@@ -190,6 +272,7 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
 
     const controller = new AbortController();
     abortControllerRef.current = controller;
+    streamingStudentIdRef.current = targetStudentId;
     setIsStreaming(true);
 
     const updateAssistant = (
@@ -208,6 +291,8 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
         studentId: targetStudentId,
         message: trimmed,
         messages: priorMessages,
+        userMessageId: userMsgId,
+        assistantMessageId: assistantMsgId,
         simulateFailure,
         signal: controller.signal,
         callbacks: {
@@ -280,6 +365,7 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
       }));
       if (abortControllerRef.current === controller) {
         abortControllerRef.current = null;
+        streamingStudentIdRef.current = null;
         setIsStreaming(false);
       }
     }

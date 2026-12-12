@@ -1,7 +1,9 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { Pool } from "pg";
+import { z } from "zod";
 import {
+  ChatMessageRecordSchema,
   KabirArtifactSchema,
   LilicDoubtArtifactSchema,
   PlutoNoteArtifactSchema,
@@ -9,6 +11,7 @@ import {
   StudyPlanTaskSchema,
 } from "./schemas";
 import type {
+  ChatMessageRecord,
   ExamSchedule,
   KabirArtifact,
   LilicDoubtArtifact,
@@ -49,6 +52,7 @@ export interface PgPoolLike {
 const DATA_DIR = path.join(process.cwd(), "data");
 const SEED_PATH = path.join(DATA_DIR, "seed.json");
 const STATE_PATH = path.join(DATA_DIR, "state.json");
+const CHAT_HISTORY_PATH = path.join(DATA_DIR, "chat-history.json");
 
 const globalForPg = globalThis as typeof globalThis & {
   __bhaiPgPool?: Pool;
@@ -994,4 +998,168 @@ export async function addAgentArtifact(
 
   await updateDatabase(nextDb);
   return artifact;
+}
+
+// ---------------------------------------------------------------------------
+// Chat History Persistence (Per-Student)
+// ---------------------------------------------------------------------------
+
+const ChatHistoryFileSchema = z.record(
+  z.string(),
+  z.array(ChatMessageRecordSchema)
+);
+
+async function readJsonChatHistoryFile(): Promise<
+  Record<string, ChatMessageRecord[]>
+> {
+  try {
+    const raw = await fs.readFile(CHAT_HISTORY_PATH, "utf-8");
+    const parsed = JSON.parse(raw);
+    return ChatHistoryFileSchema.parse(parsed);
+  } catch (error) {
+    const err = error as NodeJS.ErrnoException;
+    if (err?.code === "ENOENT") {
+      return {};
+    }
+    throw new AppError("Failed to read chat history file.", {
+      statusCode: 500,
+      code: "CHAT_HISTORY_READ_ERROR",
+    });
+  }
+}
+
+async function writeJsonChatHistoryFile(
+  data: Record<string, ChatMessageRecord[]>
+): Promise<void> {
+  const validated = ChatHistoryFileSchema.parse(data);
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  const tempPath = `${CHAT_HISTORY_PATH}.${process.pid}.${Date.now()}.tmp`;
+  await fs.writeFile(tempPath, `${JSON.stringify(validated, null, 2)}\n`, "utf-8");
+  await fs.rename(tempPath, CHAT_HISTORY_PATH);
+}
+
+interface ChatMessageRow {
+  id: string;
+  student_id: string;
+  role: "user" | "assistant";
+  content: string;
+  tool_activities: unknown;
+  handoffs: unknown;
+  action_cards: unknown;
+  trace: unknown;
+  error: string | null;
+  created_at: Date | string;
+}
+
+export async function getChatHistory(
+  studentId: string
+): Promise<ChatMessageRecord[]> {
+  const student = await getStudentById(studentId);
+
+  if (shouldUsePostgres()) {
+    const pool = getPgPool();
+    try {
+      const res = await pool.query<ChatMessageRow>(
+        `SELECT id, student_id, role, content, tool_activities, handoffs, action_cards, trace, error, created_at
+         FROM chat_messages
+         WHERE student_id = $1
+         ORDER BY seq ASC`,
+        [student.studentId]
+      );
+
+      return res.rows.map((row) =>
+        ChatMessageRecordSchema.parse({
+          id: row.id,
+          studentId: row.student_id,
+          role: row.role,
+          content: row.content,
+          ...(row.tool_activities ? { toolActivities: row.tool_activities } : {}),
+          ...(row.handoffs ? { handoffs: row.handoffs } : {}),
+          ...(row.action_cards ? { actionCards: row.action_cards } : {}),
+          ...(row.trace ? { trace: row.trace } : {}),
+          ...(row.error ? { error: row.error } : {}),
+          ...(row.created_at
+            ? {
+                createdAt:
+                  row.created_at instanceof Date
+                    ? row.created_at.toISOString()
+                    : String(row.created_at),
+              }
+            : {}),
+        })
+      );
+    } catch (error) {
+      throw wrapDbError(error, "Failed to load chat history.");
+    }
+  }
+
+  const all = await readJsonChatHistoryFile();
+  return all[student.studentId] ?? [];
+}
+
+export async function appendChatMessage(
+  studentId: string,
+  rawMessage: Omit<ChatMessageRecord, "studentId"> & { studentId?: string }
+): Promise<ChatMessageRecord> {
+  const student = await getStudentById(studentId);
+  const record = ChatMessageRecordSchema.parse({
+    ...rawMessage,
+    studentId: student.studentId,
+    createdAt: rawMessage.createdAt ?? new Date().toISOString(),
+  });
+
+  if (shouldUsePostgres()) {
+    const pool = getPgPool();
+    try {
+      await pool.query(
+        `INSERT INTO chat_messages (
+           id, student_id, role, content, tool_activities, handoffs, action_cards, trace, error
+         )
+         VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7::jsonb, $8::jsonb, $9)
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          record.id,
+          student.studentId,
+          record.role,
+          record.content,
+          record.toolActivities ? JSON.stringify(record.toolActivities) : null,
+          record.handoffs ? JSON.stringify(record.handoffs) : null,
+          record.actionCards ? JSON.stringify(record.actionCards) : null,
+          record.trace ? JSON.stringify(record.trace) : null,
+          record.error ?? null,
+        ]
+      );
+      return record;
+    } catch (error) {
+      throw wrapDbError(error, "Failed to save chat message.");
+    }
+  }
+
+  const all = await readJsonChatHistoryFile();
+  const list = all[student.studentId] ?? [];
+  if (!list.some((m) => m.id === record.id)) {
+    all[student.studentId] = [...list, record];
+    await writeJsonChatHistoryFile(all);
+  }
+  return record;
+}
+
+export async function clearChatHistory(studentId: string): Promise<void> {
+  const student = await getStudentById(studentId);
+
+  if (shouldUsePostgres()) {
+    const pool = getPgPool();
+    try {
+      await pool.query("DELETE FROM chat_messages WHERE student_id = $1", [
+        student.studentId,
+      ]);
+      return;
+    } catch (error) {
+      throw wrapDbError(error, "Failed to clear chat history.");
+    }
+  }
+
+  const all = await readJsonChatHistoryFile();
+  delete all[student.studentId];
+  await writeJsonChatHistoryFile(all);
 }
