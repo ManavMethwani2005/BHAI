@@ -94,6 +94,13 @@ export function StudyPlan({ student }: StudyPlanProps) {
                     ? "bg-emerald-100 text-emerald-700"
                     : "bg-indigo-100 text-indigo-700";
 
+              const statusLabel =
+                task.status === "overdue"
+                  ? "! Overdue"
+                  : task.status === "completed"
+                    ? "✓ Completed"
+                    : "• Pending";
+
               return (
                 <div
                   key={task.taskId}
@@ -103,7 +110,7 @@ export function StudyPlan({ student }: StudyPlanProps) {
                     <div
                       className={`font-medium ${
                         task.status === "completed"
-                          ? "text-slate-400 line-through"
+                          ? "text-slate-500 line-through"
                           : "text-slate-900"
                       }`}
                     >
@@ -115,9 +122,9 @@ export function StudyPlan({ student }: StudyPlanProps) {
                     </div>
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${badgeStyles}`}
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${badgeStyles}`}
                   >
-                    {task.status}
+                    {statusLabel}
                   </span>
                 </div>
               );

@@ -61,6 +61,13 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
   const [chatsByStudent, setChatsByStudent] = useState<
     Record<string, ChatMessageItem[]>
   >({});
+  const [historyStatusByStudent, setHistoryStatusByStudent] = useState<
+    Record<string, "loading" | "loaded" | "error">
+  >({});
+  const [historyErrorByStudent, setHistoryErrorByStudent] = useState<
+    Record<string, string | null>
+  >({});
+  const [historyReloadTick, setHistoryReloadTick] = useState(0);
   const [isStreaming, setIsStreaming] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [simulateFailure, setSimulateFailure] = useState(false);
@@ -98,7 +105,10 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
           `/api/bhai/chat-history?studentId=${encodeURIComponent(targetId)}`,
           { cache: "no-store" }
         );
-        if (!res.ok || cancelled) return;
+        if (!res.ok) {
+          throw new Error(`Failed to load chat history (${res.status}).`);
+        }
+        if (cancelled) return;
         const data = (await res.json()) as {
           studentId?: string;
           messages?: ChatMessageItem[];
@@ -126,12 +136,31 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
         }));
 
         loadedHistoryStudentsRef.current.add(targetId);
+        setHistoryStatusByStudent((prev) => ({
+          ...prev,
+          [targetId]: "loaded",
+        }));
+        setHistoryErrorByStudent((prev) => ({
+          ...prev,
+          [targetId]: null,
+        }));
         setChatsByStudent((prev) => ({
           ...prev,
           [targetId]: hydrated,
         }));
-      } catch {
-        // ignore transient network errors on initial history load
+      } catch (err) {
+        if (cancelled || activeStudentIdRef.current !== targetId) return;
+        setHistoryStatusByStudent((prev) => ({
+          ...prev,
+          [targetId]: "error",
+        }));
+        setHistoryErrorByStudent((prev) => ({
+          ...prev,
+          [targetId]:
+            err instanceof Error
+              ? err.message
+              : "Could not load saved chat history.",
+        }));
       }
     };
 
@@ -140,7 +169,21 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
     return () => {
       cancelled = true;
     };
-  }, [activeStudent.studentId]);
+  }, [activeStudent.studentId, historyReloadTick]);
+
+  const handleRetryHistory = () => {
+    const targetId = activeStudent.studentId;
+    loadedHistoryStudentsRef.current.delete(targetId);
+    setHistoryStatusByStudent((prev) => ({
+      ...prev,
+      [targetId]: "loading",
+    }));
+    setHistoryErrorByStudent((prev) => ({
+      ...prev,
+      [targetId]: null,
+    }));
+    setHistoryReloadTick((n) => n + 1);
+  };
 
   const refreshStudent = useCallback(async (studentId: string) => {
     try {
@@ -432,8 +475,18 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
             onSelectStudent={handleSelectStudent}
           />
 
-          <div className="flex items-center gap-2">
-            <label className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 sm:inline-flex">
+          <div
+            className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50/80 px-2 py-1"
+            role="group"
+            aria-label="Developer tools"
+          >
+            <span className="hidden pl-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 md:inline">
+              Dev
+            </span>
+            <label
+              className="hidden items-center gap-1.5 rounded-xl px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-white sm:inline-flex"
+              title="Force primary LLM failure to test automatic fallback"
+            >
               <input
                 type="checkbox"
                 checked={simulateFailure}
@@ -446,7 +499,7 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
             <button
               type="button"
               onClick={() => setIsTraceOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
             >
               <ActivityIcon className="h-3.5 w-3.5 text-indigo-600" />
               Developer Trace
@@ -470,6 +523,13 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
             student={activeStudent}
             messages={activeMessages}
             isStreaming={isStreaming}
+            historyStatus={
+              historyStatusByStudent[activeStudent.studentId] ?? "loading"
+            }
+            historyError={
+              historyErrorByStudent[activeStudent.studentId] ?? null
+            }
+            onRetryHistory={handleRetryHistory}
             onSendMessage={(msg) => void handleSendMessage(msg)}
             onStopStreaming={handleStopStreaming}
             onNewChat={handleNewChat}
@@ -481,7 +541,7 @@ export function WorkspaceLayout({ initialStudents }: WorkspaceLayoutProps) {
           />
         </div>
 
-        <div className="min-w-0 lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5 lg:max-h-[calc(100vh-120px)] lg:overflow-y-auto lg:pr-1">
           <StudentSnapshot
             student={activeStudent}
             onResetState={() => void handleResetState()}
